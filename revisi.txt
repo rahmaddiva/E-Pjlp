@@ -1,0 +1,3 @@
+// 1. Revisi pada bagian Menu Laporan Kinerja user Pegawai PJLP
+tambahkan cetak laporan kinerja berdasarkan tanggal bulan dan tahun yang tertera pada tabel laporan kinerja user tersebut agar lebih akurat,
+- tambahkan tanda tangan digital pada saat verifikasi laporan kinerja PJLP jika sudah di setujui oleh verifikator saat di cetak pdf pada bagian paraf ( gambar ttd saya lampirkan)
