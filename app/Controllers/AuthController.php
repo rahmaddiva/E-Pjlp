@@ -38,6 +38,20 @@ class AuthController extends BaseController
      */
     public function login()
     {
+        $maxAttempts = 5;
+        $lockoutSeconds = 300;
+        $attempts = (int) $this->session->get('login_attempts');
+        $lockedUntil = (int) $this->session->get('login_locked_until');
+
+        if ($lockedUntil > time()) {
+            return redirect()->to('/login')->with('error', 'Terlalu banyak percobaan login. Coba lagi beberapa menit lagi.');
+        }
+
+        if ($lockedUntil > 0) {
+            $this->session->remove(['login_attempts', 'login_locked_until']);
+            $attempts = 0;
+        }
+
         // Validasi input dengan aturan CI4
         $rules = [
             'username' => [
@@ -69,14 +83,19 @@ class AuthController extends BaseController
         // Cari user berdasarkan username (aman dari SQL Injection karena menggunakan Query Builder CI4)
         $user = $this->userModel->where('username', $username)->first();
 
-        if (!$user) {
-            return redirect()->to('/login')->with('error', 'Username tidak ditemukan.');
+        if (!$user || !password_verify($password, $user->password)) {
+            $attempts++;
+            $this->session->set('login_attempts', $attempts);
+
+            if ($attempts >= $maxAttempts) {
+                $this->session->set('login_locked_until', time() + $lockoutSeconds);
+            }
+
+            return redirect()->to('/login')->with('error', 'Username atau password salah.');
         }
 
-        // Verifikasi password menggunakan password_verify()
-        if (!password_verify($password, $user->password)) {
-            return redirect()->to('/login')->with('error', 'Password salah. Silakan coba lagi.');
-        }
+        $this->session->remove(['login_attempts', 'login_locked_until']);
+        $this->session->regenerate(true);
 
         // Set session data setelah login berhasil
         $sessionData = [
@@ -97,6 +116,11 @@ class AuthController extends BaseController
      * Proses logout.
      * Menghapus seluruh session dan redirect ke halaman login.
      */
+    public function logoutRedirect()
+    {
+        return redirect()->to($this->session->get('isLoggedIn') ? '/dashboard' : '/login');
+    }
+
     public function logout()
     {
         $this->session->destroy();

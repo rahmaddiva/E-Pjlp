@@ -174,7 +174,7 @@ class LaporanKinerjaController extends BaseController
         $rules = [
             'tanggal'            => 'required|valid_date',
             'deskripsi_kegiatan' => 'required|min_length[10]',
-            'foto_dukung'        => 'permit_empty|uploaded[foto_dukung]|max_size[foto_dukung,2048]|is_image[foto_dukung]',
+            'foto_dukung'        => 'permit_empty|uploaded[foto_dukung]|max_size[foto_dukung,2048]|is_image[foto_dukung]|mime_in[foto_dukung,image/jpg,image/jpeg,image/png,image/gif,image/webp,image/bmp,image/x-ms-bmp]',
         ];
 
         if (!$this->validate($rules)) {

@@ -13,7 +13,8 @@ use CodeIgniter\Router\RouteCollection;
 // ====================================
 $routes->get('/login', 'AuthController::loginForm');
 $routes->post('/login', 'AuthController::login');
-$routes->get('/logout', 'AuthController::logout');
+$routes->get('/logout', 'AuthController::logoutRedirect');
+$routes->post('/logout', 'AuthController::logout');
 
 // ====================================
 // ROUTE TERPROTEKSI (Wajib Login)
@@ -69,4 +70,3 @@ $routes->group('admin', ['filter' => 'role:verifikator'], function ($routes) {
     $routes->get('pengaturan', 'Admin\PengaturanController::index');
     $routes->post('pengaturan/simpan', 'Admin\PengaturanController::simpan');
 });
-

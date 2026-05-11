@@ -120,10 +120,13 @@ if (empty($fotoProfil) && session()->get('user_id')) {
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a href="<?= base_url('/logout') ?>" class="nav-link" id="menu-logout">
-                        <i class="nav-icon fas fa-sign-out-alt text-danger"></i>
-                        <p class="text-danger">Logout</p>
-                    </a>
+                    <form action="<?= base_url('/logout') ?>" method="post" class="m-0">
+                        <?= csrf_field() ?>
+                        <button type="submit" class="nav-link btn btn-link text-left w-100" id="menu-logout">
+                            <i class="nav-icon fas fa-sign-out-alt text-danger"></i>
+                            <p class="text-danger">Logout</p>
+                        </button>
+                    </form>
                 </li>
 
             </ul>

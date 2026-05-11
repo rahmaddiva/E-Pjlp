@@ -13,6 +13,14 @@
 
     <!-- Right navbar links -->
     <ul class="navbar-nav ml-auto">
+        <!-- Theme Toggle -->
+        <li class="nav-item">
+            <button type="button" class="nav-link btn btn-link theme-toggle" id="theme-toggle" aria-label="Ubah tema tampilan">
+                <i class="fas fa-moon" id="theme-toggle-icon"></i>
+                <span class="d-none d-md-inline ml-1" id="theme-toggle-text">Dark</span>
+            </button>
+        </li>
+
         <!-- Notifikasi (placeholder untuk pengembangan) -->
         <li class="nav-item dropdown">
             <a class="nav-link" data-toggle="dropdown" href="#" id="notif-dropdown">
@@ -49,9 +57,12 @@
                     <small class="text-muted text-uppercase"><?= session()->get('role') ?? '-' ?></small>
                 </div>
                 <div class="dropdown-divider"></div>
-                <a href="<?= base_url('/logout') ?>" class="dropdown-item text-danger" id="btn-logout">
-                    <i class="fas fa-sign-out-alt mr-2"></i> Logout
-                </a>
+                <form action="<?= base_url('/logout') ?>" method="post" class="m-0">
+                    <?= csrf_field() ?>
+                    <button type="submit" class="dropdown-item text-danger" id="btn-logout">
+                        <i class="fas fa-sign-out-alt mr-2"></i> Logout
+                    </button>
+                </form>
             </div>
         </li>
     </ul>
