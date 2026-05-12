@@ -120,12 +120,12 @@ $(function() {
                 $('#modalProses').modal('hide');
                 if (res.status === 'success') {
                     table.ajax.reload();
-                    toastr.success(res.message);
+                    AppToast.success(res.message);
                 } else {
-                    toastr.error(res.message);
+                    AppToast.error(res.message);
                 }
             },
-            error: function() { toastr.error('Terjadi kesalahan server.'); }
+            error: function() { AppToast.error('Terjadi kesalahan server.'); }
         });
     });
 });

@@ -81,4 +81,5 @@ Aplikasi ini mengimplementasikan lapisan keamanan yang dianjurkan oleh CodeIgnit
 ## 📄 Lisensi
 
 Sistem ini bersifat eksklusif dikembangkan untuk kebutuhan internal instansi dalam rangka pengelolaan evaluasi kinerja PJLP. Penggunaan, modifikasi, dan distribusi tunduk pada kebijakan hak cipta yang berlaku di instansi terkait.
+creted by Rahmad Diva
 # E-Pjlp

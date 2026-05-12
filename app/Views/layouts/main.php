@@ -323,20 +323,6 @@
             <!-- Main content -->
             <div class="content">
                 <div class="container-fluid">
-                    <!-- Flash Messages -->
-                    <?php if (session()->getFlashdata('success')): ?>
-                        <div class="alert alert-success alert-dismissible fade show" role="alert">
-                            <i class="fas fa-check-circle mr-2"></i><?= session()->getFlashdata('success') ?>
-                            <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
-                        </div>
-                    <?php endif; ?>
-                    <?php if (session()->getFlashdata('error')): ?>
-                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                            <i class="fas fa-exclamation-triangle mr-2"></i><?= session()->getFlashdata('error') ?>
-                            <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
-                        </div>
-                    <?php endif; ?>
-
                     <!-- === KONTEN UTAMA HALAMAN === -->
                     <?= $this->renderSection('content') ?>
                 </div>
@@ -366,6 +352,7 @@
     <script src="<?= base_url('assets/plugins/sweetalert2/sweetalert2.min.js') ?>"></script>
     <!-- Toastr -->
     <script src="<?= base_url('assets/plugins/toastr/toastr.min.js') ?>"></script>
+    <script src="<?= base_url('assets/dist/js/toast.js') ?>"></script>
     <!-- AdminLTE App -->
     <script src="<?= base_url('assets/dist/js/adminlte.min.js') ?>"></script>
 
@@ -379,6 +366,19 @@
         // Kirim CSRF token di setiap AJAX POST via data
         var csrfName = '<?= csrf_token() ?>';
         var csrfHash = '<?= csrf_hash() ?>';
+
+        <?php if (session()->getFlashdata('success')): ?>
+            AppToast.success(<?= json_encode(session()->getFlashdata('success')) ?>, 'Berhasil');
+        <?php endif; ?>
+        <?php if (session()->getFlashdata('error')): ?>
+            AppToast.error(<?= json_encode(session()->getFlashdata('error')) ?>, 'Gagal');
+        <?php endif; ?>
+        <?php if (session()->getFlashdata('warning')): ?>
+            AppToast.warning(<?= json_encode(session()->getFlashdata('warning')) ?>, 'Perhatian');
+        <?php endif; ?>
+        <?php if (session()->getFlashdata('info')): ?>
+            AppToast.info(<?= json_encode(session()->getFlashdata('info')) ?>, 'Informasi');
+        <?php endif; ?>
 
         (function() {
             var $body = $('body');

@@ -107,12 +107,12 @@ $(function() {
                 if (res.status === 'success') {
                     $('#formDispensasi')[0].reset();
                     table.ajax.reload();
-                    toastr.success(res.message);
+                    AppToast.success(res.message);
                 } else {
-                    toastr.error(res.message);
+                    AppToast.error(res.message);
                 }
             },
-            error: function() { toastr.error('Terjadi kesalahan server.'); },
+            error: function() { AppToast.error('Terjadi kesalahan server.'); },
             complete: function() {
                 $('#btn-ajukan').prop('disabled', false).html('<i class="fas fa-paper-plane mr-1"></i> Ajukan Dispensasi');
             }

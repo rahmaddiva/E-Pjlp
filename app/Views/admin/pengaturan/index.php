@@ -97,13 +97,13 @@ $(function() {
             },
             success: function(res) {
                 if (res.status === 'success') {
-                    toastr.success(res.message);
+                    AppToast.success(res.message);
                     setTimeout(function() { location.reload(); }, 1000);
                 } else {
-                    toastr.error(res.message);
+                    AppToast.error(res.message);
                 }
             },
-            error: function() { toastr.error('Terjadi kesalahan server.'); },
+            error: function() { AppToast.error('Terjadi kesalahan server.'); },
             complete: function() {
                 $('#btn-simpan-setting').prop('disabled', false).html('<i class="fas fa-save mr-1"></i> Simpan Pengaturan');
             }

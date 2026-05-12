@@ -154,7 +154,7 @@
 
             // Validasi ukuran di client (max 10 MB)
             if (file.size > 10 * 1024 * 1024) {
-                toastr.error('Ukuran file maksimal 10MB.');
+                AppToast.error('Ukuran file maksimal 10MB.');
                 return;
             }
 
@@ -179,7 +179,7 @@
                 dataType: 'json',
                 success: function(res) {
                     if (res.status === 'success') {
-                        toastr.success(res.message);
+                        AppToast.success(res.message);
                         // Update preview dengan URL dari server (bukan cache client)
                         if (res.foto_url) {
                             $('#preview-foto').attr('src', res.foto_url + '?t=' + Date.now());
@@ -187,7 +187,7 @@
                             $('.user-panel .image img').attr('src', res.foto_url + '?t=' + Date.now());
                         }
                     } else {
-                        toastr.error(res.message);
+                        AppToast.error(res.message);
                     }
                 },
                 error: function(xhr) {
@@ -196,7 +196,7 @@
                         var r = JSON.parse(xhr.responseText);
                         if (r.message) msg = r.message;
                     } catch (e) {}
-                    toastr.error(msg);
+                    AppToast.error(msg);
                 }
             });
 
@@ -217,16 +217,16 @@
                 },
                 success: function(res) {
                     if (res.status === 'success') {
-                        toastr.success(res.message);
+                        AppToast.success(res.message);
                         setTimeout(function() {
                             location.reload();
                         }, 800);
                     } else {
-                        toastr.error(res.message);
+                        AppToast.error(res.message);
                     }
                 },
                 error: function() {
-                    toastr.error('Terjadi kesalahan server.');
+                    AppToast.error('Terjadi kesalahan server.');
                 },
                 complete: function() {
                     $('#btn-simpan-profil').prop('disabled', false).html('<i class="fas fa-save mr-1"></i> Simpan Perubahan');
@@ -238,7 +238,7 @@
         $('#formPassword').on('submit', function(e) {
             e.preventDefault();
             if ($('#password_baru').val() !== $('#konfirmasi_password').val()) {
-                toastr.error('Konfirmasi password tidak cocok.');
+                AppToast.error('Konfirmasi password tidak cocok.');
                 return;
             }
             $.ajax({
@@ -251,14 +251,14 @@
                 },
                 success: function(res) {
                     if (res.status === 'success') {
-                        toastr.success(res.message);
+                        AppToast.success(res.message);
                         $('#formPassword')[0].reset();
                     } else {
-                        toastr.error(res.message);
+                        AppToast.error(res.message);
                     }
                 },
                 error: function() {
-                    toastr.error('Terjadi kesalahan server.');
+                    AppToast.error('Terjadi kesalahan server.');
                 },
                 complete: function() {
                     $('#btn-ganti-password').prop('disabled', false).html('<i class="fas fa-key mr-1"></i> Ganti Password');

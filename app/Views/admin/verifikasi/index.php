@@ -370,12 +370,12 @@ $(function() {
         $.post('<?= base_url('/admin/verifikasi-laporan/paraf') ?>', $(this).serialize(), function(res) {
             $('#modalParaf').modal('hide');
             if (res.status === 'success') {
-                toastr.success(res.message);
+                AppToast.success(res.message);
                 loadDetail();
                 // Reload page to refresh card stats
                 setTimeout(function() { location.reload(); }, 800);
             } else {
-                toastr.error(res.message);
+                AppToast.error(res.message);
             }
         }, 'json');
     });
@@ -402,15 +402,15 @@ $(function() {
             success: function(res) {
                 $('#modalBatch').modal('hide');
                 if (res.status === 'success') {
-                    toastr.success(res.message);
+                    AppToast.success(res.message);
                     selectedIds = [];
                     updateBatchBtn();
                     setTimeout(function() { location.reload(); }, 800);
                 } else {
-                    toastr.error(res.message);
+                    AppToast.error(res.message);
                 }
             },
-            error: function() { toastr.error('Terjadi kesalahan server.'); },
+            error: function() { AppToast.error('Terjadi kesalahan server.'); },
             complete: function() {
                 $('#btn-konfirmasi-batch').prop('disabled', false).html('<i class="fas fa-check-double mr-1"></i> Setujui Semua');
             }

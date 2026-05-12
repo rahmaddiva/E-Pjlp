@@ -31,13 +31,14 @@
                     <?php 
                     $namaBulan = ['','Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
                     for ($i = 1; $i <= 12; $i++): ?>
-                    <option value="<?= $i ?>" <?= (int)date('m') === $i ? 'selected' : '' ?>><?= $namaBulan[$i] ?></option>
+                    <option value="<?= $i ?>"><?= $namaBulan[$i] ?></option>
                     <?php endfor; ?>
                 </select>
             </div>
             <div>
                 <label class="mb-1 small font-weight-bold"><i class="fas fa-calendar-alt mr-1"></i>Tahun</label>
                 <select class="form-control form-control-sm" id="filter-tahun" style="width: 110px;">
+                    <option value="">Semua Tahun</option>
                     <?php for ($y = (int)date('Y'); $y >= (int)date('Y') - 2; $y--): ?>
                     <option value="<?= $y ?>"><?= $y ?></option>
                     <?php endfor; ?>
@@ -111,7 +112,7 @@
                     <div class="form-group">
                         <label for="tanggal"><i class="fas fa-calendar-day mr-1"></i> Tanggal Kegiatan</label>
                         <input type="date" class="form-control" id="tanggal" name="tanggal" max="<?= date('Y-m-d') ?>" required>
-                        <small class="text-muted">Pilih tanggal di bulan berjalan (bukan Sabtu/Minggu).</small>
+                        <small class="text-muted">Pilih tanggal kegiatan yang tidak melebihi hari ini dan bukan Sabtu/Minggu.</small>
                     </div>
                     <div class="form-group">
                         <label for="deskripsi_kegiatan"><i class="fas fa-pen mr-1"></i> Deskripsi Kegiatan</label>
@@ -120,10 +121,10 @@
                     <div class="form-group">
                         <label for="foto_dukung"><i class="fas fa-camera mr-1"></i> Foto Dokumentasi</label>
                         <div class="custom-file">
-                            <input type="file" class="custom-file-input" id="foto_dukung" name="foto_dukung" accept="image/*">
+                            <input type="file" class="custom-file-input" id="foto_dukung" name="foto_dukung" accept="image/*,.heic,.heif">
                             <label class="custom-file-label" for="foto_dukung">Pilih foto...</label>
                         </div>
-                        <small class="text-muted">Maks. 2MB (JPG, PNG, GIF).</small>
+                        <small class="text-muted">Maks. 2MB (JPG, PNG, GIF, HEIC/HEIF).</small>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -148,14 +149,16 @@
                 <div class="form-group">
                     <label class="font-weight-bold">Bulan</label>
                     <select class="form-control" id="cetak-bulan">
+                        <option value="">Semua Bulan</option>
                         <?php for ($i = 1; $i <= 12; $i++): ?>
-                        <option value="<?= str_pad($i, 2, '0', STR_PAD_LEFT) ?>" <?= (int)date('m') === $i ? 'selected' : '' ?>><?= $namaBulan[$i] ?></option>
+                        <option value="<?= str_pad($i, 2, '0', STR_PAD_LEFT) ?>"><?= $namaBulan[$i] ?></option>
                         <?php endfor; ?>
                     </select>
                 </div>
                 <div class="form-group">
                     <label class="font-weight-bold">Tahun</label>
                     <select class="form-control" id="cetak-tahun">
+                        <option value="">Semua Tahun</option>
                         <?php for ($y = (int)date('Y'); $y >= (int)date('Y') - 2; $y--): ?>
                         <option value="<?= $y ?>"><?= $y ?></option>
                         <?php endfor; ?>
@@ -191,6 +194,7 @@
 <script src="<?= base_url('assets/plugins/datatables-responsive/js/responsive.bootstrap4.min.js') ?>"></script>
 <!-- bs-custom-file-input -->
 <script src="<?= base_url('assets/plugins/bs-custom-file-input/bs-custom-file-input.min.js') ?>"></script>
+<script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
 
 <script>
 $(function() {
@@ -230,8 +234,8 @@ $(function() {
     });
 
     $('#btn-reset').on('click', function() {
-        $('#filter-bulan').val(<?= (int)date('m') ?>);
-        $('#filter-tahun').val(<?= (int)date('Y') ?>);
+        $('#filter-bulan').val('');
+        $('#filter-tahun').val('');
         $('#filter-status').val('');
         table.ajax.reload();
     });
@@ -241,8 +245,8 @@ $(function() {
         // Sinkronkan nilai filter ke modal cetak
         var b = $('#filter-bulan').val();
         var t = $('#filter-tahun').val();
-        if (b) $('#cetak-bulan').val(b.toString().padStart(2, '0'));
-        if (t) $('#cetak-tahun').val(t);
+        $('#cetak-bulan').val(b ? b.toString().padStart(2, '0') : '');
+        $('#cetak-tahun').val(t || '');
         updatePdfLink();
         $('#modalCetak').modal('show');
     });
@@ -255,15 +259,51 @@ $(function() {
         var tahun = $('#cetak-tahun').val();
         var tglDari = $('#cetak-tgl-dari').val();
         var tglSampai = $('#cetak-tgl-sampai').val();
-        var url = '<?= base_url('/laporan-kinerja/cetak-pdf') ?>?bulan=' + bulan + '&tahun=' + tahun;
-        if (tglDari) url += '&tgl_dari=' + tglDari;
-        if (tglSampai) url += '&tgl_sampai=' + tglSampai;
+        var params = [];
+        if (bulan) params.push('bulan=' + encodeURIComponent(bulan));
+        if (tahun) params.push('tahun=' + encodeURIComponent(tahun));
+        if (tglDari) params.push('tgl_dari=' + encodeURIComponent(tglDari));
+        if (tglSampai) params.push('tgl_sampai=' + encodeURIComponent(tglSampai));
+        var url = '<?= base_url('/laporan-kinerja/cetak-pdf') ?>' + (params.length ? '?' + params.join('&') : '');
         $('#btn-download-pdf').attr('href', url);
     }
 
     // Simpan Laporan via AJAX
-    $('#formTambahLaporan').on('submit', function(e) {
+    $('#formTambahLaporan').on('submit', async function(e) {
         e.preventDefault();
+        var fileInput = document.getElementById('foto_dukung');
+        var file = fileInput.files[0];
+
+        if (file && isHeicFile(file)) {
+            if (typeof heic2any === 'undefined') {
+                AppToast.error('Konversi HEIC belum tersedia. Silakan unggah foto JPG atau PNG.');
+                return;
+            }
+
+            $('#btn-simpan').prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i> Mengonversi HEIC...');
+
+            try {
+                var convertedBlob = await heic2any({
+                    blob: file,
+                    toType: 'image/jpeg',
+                    quality: 0.8
+                });
+                var convertedFile = new File(
+                    [convertedBlob],
+                    file.name.replace(/\.(heic|heif)$/i, '.jpg'),
+                    { type: 'image/jpeg' }
+                );
+                var dataTransfer = new DataTransfer();
+                dataTransfer.items.add(convertedFile);
+                fileInput.files = dataTransfer.files;
+                $('.custom-file-label').text(convertedFile.name);
+            } catch (err) {
+                AppToast.error('Gagal mengonversi foto HEIC. Silakan unggah foto JPG atau PNG.');
+                $('#btn-simpan').prop('disabled', false).html('<i class="fas fa-save mr-1"></i> Simpan');
+                return;
+            }
+        }
+
         var formData = new FormData(this);
         $.ajax({
             url: '<?= base_url('/laporan-kinerja/simpan') ?>',
@@ -273,6 +313,7 @@ $(function() {
             contentType: false,
             dataType: 'json',
             beforeSend: function() {
+                formData.set(csrfName, csrfHash);
                 $('#btn-simpan').prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i> Menyimpan...');
             },
             success: function(res) {
@@ -281,17 +322,45 @@ $(function() {
                     $('#formTambahLaporan')[0].reset();
                     $('.custom-file-label').text('Pilih foto...');
                     table.ajax.reload();
-                    toastr.success(res.message);
+                    AppToast.success(res.message);
                 } else {
-                    toastr.error(res.message);
+                    AppToast.error(res.message);
                 }
+
+                updateCsrfToken(res.csrf);
             },
-            error: function() { toastr.error('Terjadi kesalahan server.'); },
+            error: function(xhr) {
+                if (xhr.status === 403) {
+                    AppToast.error('Sesi keamanan form kedaluwarsa. Silakan muat ulang halaman lalu coba lagi.');
+                    return;
+                }
+
+                AppToast.error('Terjadi kesalahan server.');
+            },
             complete: function() {
                 $('#btn-simpan').prop('disabled', false).html('<i class="fas fa-save mr-1"></i> Simpan');
             }
         });
     });
+
+    function isHeicFile(file) {
+        return file.type === 'image/heic'
+            || file.type === 'image/heif'
+            || /\.(heic|heif)$/i.test(file.name);
+    }
+
+    function updateCsrfToken(token) {
+        if (!token) return;
+
+        csrfHash = token;
+        $('meta[name="<?= csrf_token() ?>"]').attr('content', token);
+        $('input[name="<?= csrf_token() ?>"]').val(token);
+        $.ajaxSetup({
+            headers: {
+                'X-CSRF-TOKEN': token
+            }
+        });
+    }
 
     // Hapus Laporan
     $(document).on('click', '.btn-hapus', function() {
@@ -304,12 +373,12 @@ $(function() {
                 success: function(res) {
                     if (res.status === 'success') {
                         table.ajax.reload();
-                        toastr.success(res.message);
+                        AppToast.success(res.message);
                     } else {
-                        toastr.error(res.message);
+                        AppToast.error(res.message);
                     }
                 },
-                error: function() { toastr.error('Terjadi kesalahan server.'); }
+                error: function() { AppToast.error('Terjadi kesalahan server.'); }
             });
         }
     });

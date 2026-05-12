@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Laporan Kinerja - <?= esc($user->nama_lengkap) ?> - <?= $namaBulan ?> <?= $tahun ?></title>
+    <title>Laporan Kinerja - <?= esc($user->nama_lengkap) ?> - <?= esc($labelPeriode) ?></title>
     <style>
         @page {
             margin: 20mm 15mm 20mm 15mm;
@@ -166,9 +166,9 @@
             <td>DP3AP2KB</td>
         </tr>
         <tr>
-            <td class="info-label">BULAN</td>
+            <td class="info-label">PERIODE</td>
             <td class="info-sep">:</td>
-            <td><?= $namaBulan ?> <?= $tahun ?></td>
+            <td><?= esc($labelPeriode) ?></td>
         </tr>
     </table>
 
@@ -186,7 +186,7 @@
         <tbody>
             <?php if (empty($laporan)): ?>
                 <tr>
-                    <td colspan="5" class="no-data">Tidak ada data laporan untuk bulan <?= $namaBulan ?> <?= $tahun ?>.</td>
+                    <td colspan="5" class="no-data">Tidak ada data laporan untuk periode <?= esc($labelPeriode) ?>.</td>
                 </tr>
             <?php else: ?>
                 <?php

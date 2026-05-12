@@ -140,12 +140,12 @@ $(function() {
                 if (res.status === 'success') {
                     $('#modalPengguna').modal('hide');
                     table.ajax.reload();
-                    toastr.success(res.message);
+                    AppToast.success(res.message);
                 } else {
-                    toastr.error(res.message);
+                    AppToast.error(res.message);
                 }
             },
-            error: function() { toastr.error('Terjadi kesalahan server.'); },
+            error: function() { AppToast.error('Terjadi kesalahan server.'); },
             complete: function() {
                 $('#btn-simpan-pengguna').prop('disabled', false).html('<i class="fas fa-save mr-1"></i> Simpan');
             }
@@ -163,12 +163,12 @@ $(function() {
                 success: function(res) {
                     if (res.status === 'success') {
                         table.ajax.reload();
-                        toastr.success(res.message);
+                        AppToast.success(res.message);
                     } else {
-                        toastr.error(res.message);
+                        AppToast.error(res.message);
                     }
                 },
-                error: function() { toastr.error('Terjadi kesalahan server.'); }
+                error: function() { AppToast.error('Terjadi kesalahan server.'); }
             });
         }
     });

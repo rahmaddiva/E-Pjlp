@@ -98,8 +98,7 @@ class LaporanKinerjaController extends BaseController
             } elseif (!empty($filterTahun)) {
                 $builder->where('YEAR(tanggal)', (int) $filterTahun);
             } elseif (!empty($filterBulan)) {
-                $builder->where('MONTH(tanggal)', (int) $filterBulan)
-                    ->where('YEAR(tanggal)', (int) date('Y'));
+                $builder->where('MONTH(tanggal)', (int) $filterBulan);
             }
 
             if (!empty($filterStatus)) {
@@ -181,6 +180,7 @@ class LaporanKinerjaController extends BaseController
             return $this->response->setJSON([
                 'status'  => 'error',
                 'message' => implode('<br>', $this->validator->getErrors()),
+                'csrf'    => csrf_hash(),
             ]);
         }
 
@@ -193,6 +193,7 @@ class LaporanKinerjaController extends BaseController
             return $this->response->setJSON([
                 'status'  => 'error',
                 'message' => 'Tidak dapat menginput laporan pada hari Sabtu atau Minggu.',
+                'csrf'    => csrf_hash(),
             ]);
         }
 
@@ -200,13 +201,7 @@ class LaporanKinerjaController extends BaseController
             return $this->response->setJSON([
                 'status'  => 'error',
                 'message' => 'Tidak dapat menginput laporan untuk tanggal di masa depan.',
-            ]);
-        }
-
-        if (date('Y-m', strtotime($tanggal)) !== date('Y-m')) {
-            return $this->response->setJSON([
-                'status'  => 'error',
-                'message' => 'Hanya dapat menginput laporan untuk bulan berjalan.',
+                'csrf'    => csrf_hash(),
             ]);
         }
 
@@ -228,6 +223,7 @@ class LaporanKinerjaController extends BaseController
                 return $this->response->setJSON([
                     'status'  => 'error',
                     'message' => 'Periode input sudah ditutup (cut-off tanggal ' . $tglCutoff . '). Ajukan dispensasi untuk membuka kembali.',
+                    'csrf'    => csrf_hash(),
                 ]);
             }
         }
@@ -308,6 +304,7 @@ class LaporanKinerjaController extends BaseController
         return $this->response->setJSON([
             'status'  => 'success',
             'message' => 'Laporan kinerja berhasil disimpan.',
+            'csrf'    => csrf_hash(),
         ]);
     }
 
@@ -357,24 +354,25 @@ class LaporanKinerjaController extends BaseController
         $tglDari = $this->request->getGet('tgl_dari') ?? '';
         $tglSampai = $this->request->getGet('tgl_sampai') ?? '';
 
-        if (empty($bulan) || empty($tahun)) {
-            $bulan = date('m');
-            $tahun = date('Y');
-        }
-
         $userId = $this->session->get('user_id');
         $db = \Config\Database::connect();
 
         // Ambil data user
         $user = $db->table('users')->where('id', $userId)->get()->getRow();
 
-        // Ambil laporan bulan tersebut (semua status)
+        // Ambil laporan sesuai periode yang dipilih (semua status)
         $builder = $db->table('laporan_kinerja')
-            ->where('user_id', $userId)
-            ->where('MONTH(tanggal)', (int) $bulan)
-            ->where('YEAR(tanggal)', (int) $tahun);
+            ->where('user_id', $userId);
 
-        // Filter rentang tanggal spesifik jika diisi
+        if (!empty($bulan)) {
+            $builder->where('MONTH(tanggal)', (int) $bulan);
+        }
+
+        if (!empty($tahun)) {
+            $builder->where('YEAR(tanggal)', (int) $tahun);
+        }
+
+        // Filter rentang tanggal berdiri sendiri, tidak bergantung pada bulan/tahun.
         if (!empty($tglDari)) {
             $builder->where('tanggal >=', $tglDari);
         }
@@ -385,16 +383,16 @@ class LaporanKinerjaController extends BaseController
         $laporan = $builder->orderBy('tanggal', 'ASC')
             ->get()->getResult();
 
-        // Nama bulan Indonesia
-        $namaBulan = $this->getNamaBulan((int) $bulan);
+        $labelPeriode = $this->buildLabelPeriode($bulan, $tahun, $tglDari, $tglSampai);
 
         // Render HTML
         $html = view('laporan_kinerja/cetak_pdf', [
             'user'      => $user,
             'laporan'   => $laporan,
-            'bulan'     => $bulan,
-            'tahun'     => $tahun,
-            'namaBulan' => $namaBulan,
+            'bulan'        => $bulan,
+            'tahun'        => $tahun,
+            'namaBulan'    => !empty($bulan) ? $this->getNamaBulan((int) $bulan) : '',
+            'labelPeriode' => $labelPeriode,
         ]);
 
         // Generate PDF
@@ -408,9 +406,38 @@ class LaporanKinerjaController extends BaseController
         $dompdf->setPaper('A4', 'portrait');
         $dompdf->render();
 
-        $filename = 'Laporan_Kinerja_' . $user->nama_lengkap . '_' . $namaBulan . '_' . $tahun . '.pdf';
+        $filename = 'Laporan_Kinerja_' . $user->nama_lengkap . '_' . preg_replace('/[^A-Za-z0-9_-]+/', '_', $labelPeriode) . '.pdf';
         $dompdf->stream($filename, ['Attachment' => false]);
         exit;
+    }
+
+    private function buildLabelPeriode($bulan, $tahun, $tglDari, $tglSampai)
+    {
+        if (!empty($tglDari) && !empty($tglSampai)) {
+            return date('d-m-Y', strtotime($tglDari)) . ' s.d. ' . date('d-m-Y', strtotime($tglSampai));
+        }
+
+        if (!empty($tglDari)) {
+            return 'Mulai ' . date('d-m-Y', strtotime($tglDari));
+        }
+
+        if (!empty($tglSampai)) {
+            return 'Sampai ' . date('d-m-Y', strtotime($tglSampai));
+        }
+
+        if (!empty($bulan) && !empty($tahun)) {
+            return $this->getNamaBulan((int) $bulan) . ' ' . $tahun;
+        }
+
+        if (!empty($bulan)) {
+            return $this->getNamaBulan((int) $bulan);
+        }
+
+        if (!empty($tahun)) {
+            return 'Tahun ' . $tahun;
+        }
+
+        return 'Semua Periode';
     }
 
     /**
